@@ -1,4 +1,4 @@
-import { generateObject, generateText } from 'ai';
+import { generateObject, streamText } from 'ai';
 import { z } from 'zod';
 import 'dotenv/config';
 import Exa from 'exa-js';
@@ -104,15 +104,22 @@ export const generateReport = async (
     onEvent?: (event: ResearchProgressEvent) => void
 ) => {
     onEvent?.({ type: 'report_started' });
-    const { text } = await generateText({
+    const result = streamText({
         model: mainModel,
         system: SYSTEM_PROMPT,
         prompt:
             'Generate a report based on the following research data:\n\n' +
             JSON.stringify(research, null, 2),
     });
-    onEvent?.({ type: 'report_completed', length: text.length });
-    return text;
+    let report = '';
+    for await (const chunk of result.textStream) {
+        report += chunk;
+        for (const token of chunk.split(/(\s+)/).filter(Boolean)) {
+            onEvent?.({ type: 'report_chunk', text: token });
+        }
+    }
+    onEvent?.({ type: 'report_completed', length: report.length });
+    return report;
 };
 
 const deepResearchRecursive = async (

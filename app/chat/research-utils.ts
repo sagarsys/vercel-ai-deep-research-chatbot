@@ -18,7 +18,9 @@ export const formatProgressEvent = (data: ResearchProgressEvent): string => {
         case 'learning_created':
             return `Learning created: ${data.learning}`;
         case 'report_started':
-            return 'Generating markdown report...';
+            return 'Generating report...';
+        case 'report_chunk':
+            return data.text;
         case 'report_completed':
             return `Report generated (${data.length} chars).`;
         case 'research_completed':
@@ -27,6 +29,17 @@ export const formatProgressEvent = (data: ResearchProgressEvent): string => {
             return `Pipeline error: ${data.message}`;
         default:
             return data satisfies never;
+    }
+};
+
+export const toShortSourceLabel = (url: string) => {
+    try {
+        const parsed = new URL(url);
+        const host = parsed.hostname.replace(/^www\./, '');
+        const path = parsed.pathname === '/' ? '' : parsed.pathname;
+        return `${host}${path}`.slice(0, 48);
+    } catch {
+        return url.slice(0, 48);
     }
 };
 

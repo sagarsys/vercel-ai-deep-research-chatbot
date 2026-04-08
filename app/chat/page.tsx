@@ -2,20 +2,13 @@
 
 import { useState } from 'react';
 import {
-    downloadMarkdown,
-    formatProgressEvent,
     INPUT_PLACEHOLDER,
     parseSseEvents,
     RESEARCH_API_PATH,
 } from './research-utils';
-
-type ChatTurn = {
-    id: string
-    prompt: string
-    progress: string[]
-    reportName: string | null
-    error: string | null
-};
+import { applyStreamEventToTurn, createChatTurn } from './turn-state';
+import { ChatTurnCard } from './chat-turn-card';
+import type { ChatTurn } from './types';
 
 export default function Chat() {
     const [input, setInput] = useState('');
@@ -24,10 +17,7 @@ export default function Chat() {
 
     const submitResearch = async (prompt: string) => {
         const turnId = crypto.randomUUID();
-        setTurns((prev) => [
-            ...prev,
-            { id: turnId, prompt, progress: [], reportName: null, error: null },
-        ]);
+        setTurns((prev) => [...prev, createChatTurn(turnId, prompt)]);
         setIsLoading(true);
 
         try {
@@ -53,41 +43,11 @@ export default function Chat() {
                 buffer = rest;
 
                 for (const event of events) {
-                    if (event.type === 'progress') {
-                        const line = formatProgressEvent(event.data);
-                        setTurns((prev) =>
-                            prev.map((turn) =>
-                                turn.id === turnId
-                                    ? { ...turn, progress: [...turn.progress, line] }
-                                    : turn
-                            )
-                        );
-                    } else if (event.type === 'final_report') {
-                        downloadMarkdown(event.data.filename, event.data.markdown);
-                        setTurns((prev) =>
-                            prev.map((turn) =>
-                                turn.id === turnId
-                                    ? {
-                                          ...turn,
-                                          reportName: event.data.filename,
-                                          progress: [...turn.progress, `Downloaded ${event.data.filename}`],
-                                      }
-                                    : turn
-                            )
-                        );
-                    } else if (event.type === 'error') {
-                        setTurns((prev) =>
-                            prev.map((turn) =>
-                                turn.id === turnId
-                                    ? {
-                                          ...turn,
-                                          error: event.data.message,
-                                          progress: [...turn.progress, `Error: ${event.data.message}`],
-                                      }
-                                    : turn
-                            )
-                        );
-                    }
+                    setTurns((prev) =>
+                        prev.map((turn) =>
+                            turn.id === turnId ? applyStreamEventToTurn(turn, event) : turn
+                        )
+                    );
                 }
             }
         } catch (err) {
@@ -114,37 +74,7 @@ export default function Chat() {
                 )}
 
                 {turns.map((turn) => (
-                    <div key={turn.id} className="space-y-3">
-                        <div className="flex justify-end">
-                            <div className="max-w-[80%] rounded-2xl bg-[#2563eb] px-4 py-3 text-base text-white">
-                                {turn.prompt}
-                            </div>
-                        </div>
-
-                        <div className="flex justify-start">
-                            <div className="max-w-[90%] rounded-2xl border border-[#2a2f3a] bg-[#171a21] px-4 py-3 text-base">
-                                {turn.progress.length === 0 ? (
-                                    <p className="text-[#9ca3af]">Working on it...</p>
-                                ) : (
-                                    <div className="space-y-1">
-                                        {turn.progress.map((line, idx) => (
-                                            <p key={`${turn.id}-${idx}`} className="text-[#d1d5db]">
-                                                {line}
-                                            </p>
-                                        ))}
-                                    </div>
-                                )}
-                                {turn.reportName && (
-                                    <p className="mt-3 text-[#f3f4f6]">
-                                        Report ready: <span className="font-medium">{turn.reportName}</span>
-                                    </p>
-                                )}
-                                {turn.error && (
-                                    <p className="mt-3 text-[#f87171]">{turn.error}</p>
-                                )}
-                            </div>
-                        </div>
-                    </div>
+                    <ChatTurnCard key={turn.id} turn={turn} />
                 ))}
             </main>
 

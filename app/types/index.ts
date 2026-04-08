@@ -27,6 +27,7 @@ export type ResearchProgressEvent =
     | { type: 'learning_created'; query: string; learning: string }
     | { type: 'research_completed'; totalSources: number; totalLearnings: number }
     | { type: 'report_started' }
+    | { type: 'report_chunk'; text: string }
     | { type: 'report_completed'; length: number }
     | { type: 'error'; message: string };
 
