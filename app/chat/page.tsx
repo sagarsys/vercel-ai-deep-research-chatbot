@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react';
-import type { ResearchStreamEvent } from '@/app/types';
 import {
     downloadMarkdown,
     formatProgressEvent,
@@ -103,13 +102,13 @@ export default function Chat() {
 
     return (
         <div className="flex h-screen flex-col bg-[#0f1115] text-[#e5e7eb]">
-            <header className="mx-auto w-full max-w-3xl px-4 py-4">
-                <h1 className="text-sm font-medium text-[#9ca3af]">Deep Research</h1>
+            <header className="mx-auto w-full max-w-3xl px-4 py-5">
+                <h1 className="text-base font-medium text-[#9ca3af]">Deep Research</h1>
             </header>
 
             <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 overflow-y-auto px-4 pb-8">
                 {turns.length === 0 && (
-                    <p className="mt-16 text-center text-sm text-[#9ca3af]">
+                    <p className="mt-16 text-center text-base text-[#9ca3af]">
                         Ask a question to start a deep-research run.
                     </p>
                 )}
@@ -117,13 +116,13 @@ export default function Chat() {
                 {turns.map((turn) => (
                     <div key={turn.id} className="space-y-3">
                         <div className="flex justify-end">
-                            <div className="max-w-[80%] rounded-2xl bg-[#2563eb] px-4 py-3 text-sm text-white">
+                            <div className="max-w-[80%] rounded-2xl bg-[#2563eb] px-4 py-3 text-base text-white">
                                 {turn.prompt}
                             </div>
                         </div>
 
                         <div className="flex justify-start">
-                            <div className="max-w-[90%] rounded-2xl border border-[#2a2f3a] bg-[#171a21] px-4 py-3 text-sm">
+                            <div className="max-w-[90%] rounded-2xl border border-[#2a2f3a] bg-[#171a21] px-4 py-3 text-base">
                                 {turn.progress.length === 0 ? (
                                     <p className="text-[#9ca3af]">Working on it...</p>
                                 ) : (
@@ -165,13 +164,13 @@ export default function Chat() {
                             onChange={(e) => setInput(e.target.value)}
                             placeholder={INPUT_PLACEHOLDER}
                             disabled={isLoading}
-                            className="w-full bg-transparent text-sm text-[#e5e7eb] outline-none placeholder:text-[#6b7280]"
+                            className="w-full bg-transparent text-base text-[#e5e7eb] outline-none placeholder:text-[#6b7280]"
                         />
                     </div>
                     <button
                         type="submit"
                         disabled={isLoading || !input.trim()}
-                        className="rounded-xl bg-[#2563eb] px-4 py-2 text-sm font-medium text-white hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-xl bg-[#2563eb] px-5 py-2.5 text-base font-medium text-white hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {isLoading ? 'Running...' : 'Send'}
                     </button>
