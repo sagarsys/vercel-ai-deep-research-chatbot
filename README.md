@@ -1,6 +1,6 @@
 # Vercel AI Deep Research Chatbot
 
-<img src="./public/deep-search-ai-tool.gif" alt="Demo GIF" width="400" />
+<img src="./public/deep-search-ai-tool.gif" alt="Demo GIF" width="800" height="474" />
 
 ![Deep-research-report](./public/screenshot.png)
 <br>
