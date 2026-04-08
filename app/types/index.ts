@@ -29,3 +29,30 @@ export type ResearchProgressEvent =
     | { type: 'report_started' }
     | { type: 'report_completed'; length: number }
     | { type: 'error'; message: string };
+
+export type ResearchStreamMeta = {
+    timestamp: string
+    requestId?: string
+}
+
+export type ResearchStreamEvent =
+    | {
+          type: 'progress'
+          data: ResearchProgressEvent
+          meta: ResearchStreamMeta
+      }
+    | {
+          type: 'final_report'
+          data: {
+              markdown: string
+              filename: string
+          }
+          meta: ResearchStreamMeta
+      }
+    | {
+          type: 'error'
+          data: {
+              message: string
+          }
+          meta: ResearchStreamMeta
+      }
